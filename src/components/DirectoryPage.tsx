@@ -17,6 +17,7 @@ import {
   seedSampleRegistry,
 } from '../lib/firestoreService';
 import { parseUserFacingError } from '../lib/firebase';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface DirectoryPageProps {
   donors: DonorListing[];
@@ -122,13 +123,7 @@ export function DirectoryPage({
             To protect donor and patient privacy, listings are accessible only to verified,
             signed-in members of Organ Donation Platform.
           </p>
-          <button
-            type="button"
-            onClick={signInWithGoogle}
-            className="px-6 py-2.5 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-          >
-            Sign In with Google
-          </button>
+          <GoogleSignInButton label="Continue with Google" variant="primary" className="px-6 py-2.5" />
         </div>
       </div>
     );

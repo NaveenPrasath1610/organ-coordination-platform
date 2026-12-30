@@ -81,8 +81,23 @@ export function parseUserFacingError(error: unknown): string {
   if (raw.includes('Missing or insufficient permissions') || raw.includes('permission-denied')) {
     return 'This action requires a verified signed-in account with the right permissions.';
   }
-  if (raw.includes('popup-closed-by-user')) {
-    return 'Sign-in window was closed before completing authentication.';
+  if (raw.includes('auth/popup-closed-by-user') || raw.includes('popup-closed-by-user')) {
+    return 'Google sign-in window was closed before completing login. Please try again.';
+  }
+  if (raw.includes('auth/popup-blocked')) {
+    return 'Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
+  }
+  if (raw.includes('auth/unauthorized-domain')) {
+    return 'This domain is not yet authorized in Firebase Authentication > Settings > Authorized domains.';
+  }
+  if (raw.includes('auth/operation-not-allowed')) {
+    return 'Google Sign-In is not enabled in Firebase Authentication yet. Enable the Google provider in your Firebase Console.';
+  }
+  if (raw.includes('auth/cancelled-popup-request')) {
+    return 'Another sign-in popup is already open. Complete or close it and try again.';
+  }
+  if (raw.includes('auth/network-request-failed')) {
+    return 'Network error during Google sign-in. Check your connection and retry.';
   }
   try {
     const parsed = JSON.parse(raw) as { error?: string };

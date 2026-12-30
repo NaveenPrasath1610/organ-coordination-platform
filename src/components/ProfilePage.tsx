@@ -16,6 +16,7 @@ import {
   updatePatientRequestStatus,
 } from '../lib/firestoreService';
 import { parseUserFacingError } from '../lib/firebase';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface ProfilePageProps {
   myDonors: DonorListing[];
@@ -81,13 +82,7 @@ export function ProfilePage({
             Sign in with Google to manage your private contact details, active donor listings, and
             patient transplant requests.
           </p>
-          <button
-            type="button"
-            onClick={signInWithGoogle}
-            className="px-6 py-2.5 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg whitespace-nowrap cursor-pointer"
-          >
-            Sign In with Google
-          </button>
+          <GoogleSignInButton label="Continue with Google" variant="primary" className="px-6 py-2.5" />
         </div>
       </div>
     );

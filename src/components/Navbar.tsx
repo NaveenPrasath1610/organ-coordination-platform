@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 export type AppView = 'home' | 'directory' | 'matches' | 'bot' | 'profile';
 
@@ -18,15 +19,7 @@ const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
 ];
 
 export function Navbar({ activeView, onNavigate, onOpenRegister }: NavbarProps) {
-  const { user, signInWithGoogle } = useAuth();
-
-  const handlePrimaryAction = async () => {
-    if (!user) {
-      await signInWithGoogle();
-    } else {
-      onOpenRegister();
-    }
-  };
+  const { user } = useAuth();
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0]">
@@ -66,13 +59,17 @@ export function Navbar({ activeView, onNavigate, onOpenRegister }: NavbarProps) 
 
         {/* Zone 3: 1 primary action */}
         <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={handlePrimaryAction}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F766E]"
-          >
-            {user ? 'Register Now' : 'Sign In'}
-          </button>
+          {user ? (
+            <button
+              type="button"
+              onClick={onOpenRegister}
+              className="px-4 py-2 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F766E]"
+            >
+              Register Now
+            </button>
+          ) : (
+            <GoogleSignInButton label="Sign in with Google" variant="primary" />
+          )}
         </div>
       </div>
 

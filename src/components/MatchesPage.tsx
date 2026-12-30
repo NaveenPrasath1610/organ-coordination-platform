@@ -9,6 +9,7 @@ import {
 } from '../lib/firestoreService';
 import { formatRelativeDate, formatShortId } from '../lib/compatibility';
 import { parseUserFacingError } from '../lib/firebase';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface MatchesPageProps {
   matches: MatchRequest[];
@@ -102,13 +103,7 @@ export function MatchesPage({ matches, loading, onRefresh, onGoDirectory }: Matc
             Match requests and private coordination messages are strictly limited to the donor,
             patient, and verified transplant coordinators.
           </p>
-          <button
-            type="button"
-            onClick={signInWithGoogle}
-            className="px-6 py-2.5 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg whitespace-nowrap cursor-pointer"
-          >
-            Sign In with Google
-          </button>
+          <GoogleSignInButton label="Continue with Google" variant="primary" className="px-6 py-2.5" />
         </div>
       </div>
     );

@@ -8,6 +8,7 @@ import {
   googleProvider,
   handleFirestoreError,
   OperationType,
+  parseUserFacingError,
   testConnection,
 } from '../lib/firebase';
 import { AccountType, FIELD_LIMITS, PrivateContact, UserAccount } from '../types';
@@ -19,7 +20,10 @@ interface AuthContextValue {
   account: UserAccount | null;
   contact: PrivateContact | null;
   loadingProfile: boolean;
-  signInWithGoogle: () => Promise<void>;
+  signingIn: boolean;
+  authError: string;
+  clearAuthError: () => void;
+  signInWithGoogle: () => Promise<boolean>;
   signOutUser: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   saveAccountProfile: (data: {
@@ -45,6 +49,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [account, setAccount] = useState<UserAccount | null>(null);
   const [contact, setContact] = useState<PrivateContact | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [authError, setAuthError] = useState('');
+
+  const clearAuthError = useCallback(() => setAuthError(''), []);
 
   const loadUserRecords = useCallback(async (firebaseUser: User) => {
     setLoadingProfile(true);
@@ -66,6 +74,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const userSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
         if (userSnap.exists()) {
           setAccount(userSnap.data() as UserAccount);
+        } else if (firebaseUser.emailVerified) {
+          const initialName = (
+            firebaseUser.displayName ||
+            firebaseUser.email?.split('@')[0] ||
+            'Member'
+          )
+            .trim()
+            .slice(0, FIELD_LIMITS.displayNameMax);
+          const initialAccount = {
+            uid: firebaseUser.uid,
+            displayName: initialName || 'Member',
+            accountType: 'donor' as AccountType,
+            city: '',
+            region: '',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          };
+          await setDoc(doc(db, 'users', firebaseUser.uid), initialAccount);
+          setAccount({
+            uid: firebaseUser.uid,
+            displayName: initialAccount.displayName,
+            accountType: 'donor',
+            city: '',
+            region: '',
+          });
         } else {
           setAccount(null);
         }
@@ -94,6 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(firebaseUser);
       setAuthReady(true);
       if (firebaseUser) {
+        setAuthError('');
         await loadUserRecords(firebaseUser);
       } else {
         setAccount(null);
@@ -104,11 +138,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsub();
   }, [loadUserRecords]);
 
-  const signInWithGoogle = useCallback(async () => {
-    await signInWithPopup(auth, googleProvider);
+  const signInWithGoogle = useCallback(async (): Promise<boolean> => {
+    setAuthError('');
+    setSigningIn(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+      return true;
+    } catch (err) {
+      setAuthError(parseUserFacingError(err));
+      return false;
+    } finally {
+      setSigningIn(false);
+    }
   }, []);
 
   const signOutUser = useCallback(async () => {
+    setAuthError('');
     await signOut(auth);
   }, []);
 
@@ -194,6 +239,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         account,
         contact,
         loadingProfile,
+        signingIn,
+        authError,
+        clearAuthError,
         signInWithGoogle,
         signOutUser,
         refreshProfile,

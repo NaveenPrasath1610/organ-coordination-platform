@@ -24,7 +24,7 @@ import {
 } from './lib/firestoreService';
 
 function PlatformShell() {
-  const { user, authReady, isAdmin, signInWithGoogle } = useAuth();
+  const { user, authReady, isAdmin, authError, clearAuthError, signInWithGoogle } = useAuth();
   const [activeView, setActiveView] = useState<AppView>('home');
 
   const [donors, setDonors] = useState<DonorListing[]>([]);
@@ -75,8 +75,8 @@ function PlatformShell() {
 
   const openRegister = async (mode: 'donor' | 'patient' = 'donor') => {
     if (!user) {
-      await signInWithGoogle();
-      return;
+      const ok = await signInWithGoogle();
+      if (!ok) return;
     }
     setRegisterMode(mode);
     setRegisterOpen(true);
@@ -89,6 +89,21 @@ function PlatformShell() {
         onNavigate={setActiveView}
         onOpenRegister={() => openRegister('donor')}
       />
+
+      {authError && (
+        <div className="max-w-7xl w-full mx-auto px-6 pt-4">
+          <div className="flex items-center justify-between gap-4 text-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-4 py-3">
+            <span>{authError}</span>
+            <button
+              type="button"
+              onClick={clearAuthError}
+              className="text-xs font-medium underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       <main className="flex-1">
         {activeView === 'home' && (
