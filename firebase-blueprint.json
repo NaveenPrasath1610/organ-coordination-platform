@@ -1,0 +1,471 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account profile containing role type and onboarding status.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "accountType": {
+          "type": "string",
+          "description": "Primary participation mode on the platform.",
+          "enum": ["donor", "patient", "coordinator"]
+        },
+        "city": {
+          "type": "string",
+          "description": "City of residence.",
+          "maxLength": 80
+        },
+        "region": {
+          "type": "string",
+          "description": "State or region.",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "accountType", "createdAt", "updatedAt"]
+    },
+    "PrivateContact": {
+      "title": "PrivateContact",
+      "description": "Isolated PII document containing email, phone, and emergency contact details.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Private contact email.",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Private phone number.",
+          "maxLength": 30
+        },
+        "preferredHospital": {
+          "type": "string",
+          "description": "Preferred transplant hospital or medical center.",
+          "maxLength": 120
+        },
+        "emergencyContactName": {
+          "type": "string",
+          "description": "Emergency contact full name.",
+          "maxLength": 80
+        },
+        "emergencyContactPhone": {
+          "type": "string",
+          "description": "Emergency contact phone number.",
+          "maxLength": 30
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "DonorListing": {
+      "title": "DonorListing",
+      "description": "Non-PII directory record for a registered organ donor.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayAlias": {
+          "type": "string",
+          "description": "Privacy-safe public alias shown in the directory.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "bloodGroup": {
+          "type": "string",
+          "enum": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
+          "description": "ABO/Rh blood type."
+        },
+        "donationType": {
+          "type": "string",
+          "enum": ["living", "pledge"],
+          "description": "Living donation availability or deceased organ pledge."
+        },
+        "organs": {
+          "type": "array",
+          "description": "List of organs pledged or available for donation (max 7)."
+        },
+        "ageRange": {
+          "type": "string",
+          "enum": ["18-29", "30-39", "40-49", "50-59", "60+"],
+          "description": "Broad age range for clinical screening."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "region": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "healthSummary": {
+          "type": "string",
+          "description": "Brief non-PII clinical readiness summary.",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "matched", "paused"],
+          "description": "Directory visibility and matching state."
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Coordinator verification flag (admin-controlled)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayAlias",
+        "bloodGroup",
+        "donationType",
+        "organs",
+        "ageRange",
+        "city",
+        "region",
+        "healthSummary",
+        "status",
+        "verified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PatientRequest": {
+      "title": "PatientRequest",
+      "description": "Non-PII directory record for a patient awaiting an organ transplant.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayAlias": {
+          "type": "string",
+          "description": "Privacy-safe public alias shown in the directory.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "bloodGroup": {
+          "type": "string",
+          "enum": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"]
+        },
+        "organNeeded": {
+          "type": "string",
+          "enum": [
+            "Kidney",
+            "Liver (Lobe)",
+            "Heart",
+            "Lungs",
+            "Pancreas",
+            "Corneas",
+            "Bone Marrow"
+          ]
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["critical", "urgent", "routine"]
+        },
+        "hospitalName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "region": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "medicalSummary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["seeking", "matched", "fulfilled", "paused"]
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Coordinator verification flag (admin-controlled)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayAlias",
+          "bloodGroup",
+        "organNeeded",
+        "urgency",
+        "hospitalName",
+        "city",
+        "region",
+        "medicalSummary",
+        "status",
+        "verified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRequest": {
+      "title": "MatchRequest",
+      "description": "Private coordination request connecting a donor listing and a patient request.",
+      "type": "object",
+      "properties": {
+        "donorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "patientUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "initiatorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "donorListingId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "patientRequestId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "donorAlias": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "patientAlias": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "organ": {
+          "type": "string",
+          "enum": [
+            "Kidney",
+            "Liver (Lobe)",
+            "Heart",
+            "Lungs",
+            "Pancreas",
+            "Corneas",
+            "Bone Marrow"
+          ]
+        },
+        "donorBloodGroup": {
+          "type": "string",
+          "enum": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"]
+        },
+        "patientBloodGroup": {
+          "type": "string",
+          "enum": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"]
+        },
+        "compatibilityLabel": {
+          "type": "string",
+          "enum": ["Direct Match", "Compatible", "Cross-Match Review"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "declined", "cancelled", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "donorUid",
+        "patientUid",
+        "initiatorUid",
+        "donorListingId",
+        "patientRequestId",
+        "donorAlias",
+        "patientAlias",
+        "organ",
+        "donorBloodGroup",
+        "patientBloodGroup",
+        "compatibilityLabel",
+        "note",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchMessage": {
+      "title": "MatchMessage",
+      "description": "Coordination message inside a private match request thread.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderAlias": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["senderUid", "senderAlias", "body", "createdAt"]
+    },
+    "BotInquiry": {
+      "title": "BotInquiry",
+      "description": "Saved Q&A record from the Organ Donation Inquiry Bot, strictly private to the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "topic": {
+          "type": "string",
+          "enum": ["Eligibility", "Compatibility", "Process", "Recovery", "Legal & Safety", "General"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "question", "answer", "topic", "createdAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server/console-managed marker document conferring coordinator admin access.",
+      "type": "object",
+      "properties": {
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserAccount" },
+      "description": "Owner/admin-only account metadata."
+    },
+    "/contact_details/{userId}": {
+      "schema": { "$ref": "PrivateContact" },
+      "description": "Isolated PII contact sheet strictly readable/writable by owner or admin."
+    },
+    "/donor_listings/{listingId}": {
+      "schema": { "$ref": "DonorListing" },
+      "description": "Non-PII donor directory records. Signed-in users may read available listings or their own."
+    },
+    "/patient_requests/{requestId}": {
+      "schema": { "$ref": "PatientRequest" },
+      "description": "Non-PII patient transplant request records. Signed-in users may read seeking requests or their own."
+    },
+    "/match_requests/{matchId}": {
+      "schema": { "$ref": "MatchRequest" },
+      "description": "Private connection requests between a donor and a patient."
+    },
+    "/match_requests/{matchId}/messages/{messageId}": {
+      "schema": { "$ref": "MatchMessage" },
+      "description": "Coordination messages gated by the parent match_requests document."
+    },
+    "/bot_inquiries/{inquiryId}": {
+      "schema": { "$ref": "BotInquiry" },
+      "description": "Private saved Q&A history from the inquiry bot."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "AdminMarker" },
+      "description": "Read-only admin membership markers managed outside the client."
+    }
+  }
+}

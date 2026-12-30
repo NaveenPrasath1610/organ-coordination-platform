@@ -1,0 +1,6 @@
+{
+  "name": "Organ Donation Platform",
+  "description": "A secure organ donation coordination platform connecting registered donors with transplant patients, featuring blood-group compatibility matching, private coordination threads, and an AI inquiry bot.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
